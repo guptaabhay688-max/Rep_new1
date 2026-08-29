@@ -1,43 +1,71 @@
-name: Terraform Deployment
+name: Terraform Azure Deployment
 
 on:
   push:
     branches:
-      - feature
       - main
+      - feature
 
-  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
 
 jobs:
   terraform:
-    name: Terraform Init Plan Apply
-    runs-on: [self-hosted, x64]
+    name: Terraform Deployment
+    runs-on:
+      - self-hosted
+      - windows
+      - x64
+
+    defaults:
+      run:
+        shell: powershell
+        working-directory: .
 
     steps:
-
-      # Checkout Repository
-      - name: Checkout Repository
+      - name: Checkout Code
         uses: actions/checkout@v4
 
-      # Setup Terraform
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-
-      # Terraform Init
+      - name: Check Azure CLI
+        run: |
+          Write-Host "AZURE CLI VERSION"
+          az version
+      - name: Check Azure Login
+        run: |
+          Write-Host "CURRENT WINDOWS USER"
+          whoami
+          Write-Host "AZURE ACCOUNT"
+          az account show --output table
+      - name: Check Terraform
+        run: |
+          Write-Host "TERRAFORM PATH"
+          where.exe terraform
+          Write-Host "TERRAFORM VERSION"
+          terraform version
+      - name: Check Terraform Files
+        run: |
+          Write-Host "CURRENT DIRECTORY"
+          Get-Location
+          Write-Host "TERRAFORM FILES"
+          Get-ChildItem -Path . -Filter *.tf
       - name: Terraform Init
-        run: terraform init
-
-      # Terraform Validate
+        run: |
+          Write-Host "TERRAFORM INIT"
+          terraform init
       - name: Terraform Validate
-        run: terraform validate
-
-      # Terraform Plan
+        run: |
+          Write-Host "TERRAFORM VALIDATE"
+          terraform validate
       - name: Terraform Plan
-        run: terraform plan -out=tfplan
-
-      # Terraform Apply
+        run: |
+          Write-Host "TERRAFORM PLAN"
+          terraform plan -no-color
       - name: Terraform Apply
-        run: terraform apply -auto-approve tfplan
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          Write-Host "TERRAFORM APPLY"
+          terraform apply -auto-approve
