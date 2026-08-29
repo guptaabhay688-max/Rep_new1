@@ -1,0 +1,64 @@
+name: Terraform Deployment
+
+on:
+  push:
+    branches:
+      - feature
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    name: Terraform Init Plan Apply
+    runs-on: [self-hosted, x64]
+
+    defaults:
+      run:
+        working-directory: Environment/Dev
+
+    steps:
+
+      # Checkout Repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Check Terraform Files
+      - name: Check Terraform Files
+        shell: powershell
+        run: |
+          Write-Host "CURRENT DIRECTORY"
+          Get-Location
+          Write-Host "TERRAFORM FILES"
+          Get-ChildItem -Path . -Recurse -Filter *.tf
+      # Setup Terraform
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # Terraform Init
+      - name: Terraform Init
+        shell: powershell
+        run: |
+          Write-Host "TERRAFORM INIT"
+          terraform init
+      # Terraform Validate
+      - name: Terraform Validate
+        shell: powershell
+        run: |
+          Write-Host "TERRAFORM VALIDATE"
+          terraform validate
+      # Terraform Plan
+      - name: Terraform Plan
+        shell: powershell
+        run: |
+          Write-Host "TERRAFORM PLAN"
+          terraform plan -out=tfplan
+      # Terraform Apply
+      - name: Terraform Apply
+        shell: powershell
+        run: |
+          Write-Host "TERRAFORM APPLY"
+          terraform apply -auto-approve tfplan
