@@ -1,6 +1,11 @@
 name: Terraform Deployment
 
 on:
+  push:
+    branches:
+      - feature
+      - main
+
   workflow_dispatch:
 
 permissions:
@@ -13,11 +18,11 @@ jobs:
 
     steps:
 
-      # Checkout Terraform code
+      # Checkout Repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # Install/Setup Terraform
+      # Setup Terraform
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
